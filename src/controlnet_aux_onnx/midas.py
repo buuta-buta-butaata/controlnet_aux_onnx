@@ -29,10 +29,8 @@ class MidasDetector(Detector):
         if depth_and_normal:
             depth_output, depth = session.run(output_names, onnx_input)
             postprocessor, post_input_names, post_output_names = models[self.postprocessor_name]
-            a = kwargs.get("a")
-            a = np.pi * 2.0 if a is None else a
-            bg_th = kwargs.get("bg_th")
-            bg_th = 0.1 if bg_th is None else bg_th
+            a = kwargs.get("a", np.pi * 2.0)
+            bg_th = kwargs.get("bg_th", 0.1)
 
             normal_output = postprocessor.run(post_output_names, {post_input_names[0]: depth,
                                                                   post_input_names[1]: np.array([a], dtype=np.float32),

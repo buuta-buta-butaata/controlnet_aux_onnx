@@ -18,16 +18,16 @@ class LeresDetector(Detector):
 
     def _filter(self, image, **kwargs):
         # remove near
-        thr_a = kwargs.get("thr_a")
+        thr_a = kwargs.get("thr_a", 0)
 
-        if thr_a is not None and thr_a != 0:
+        if thr_a != 0:
             sess, in_names, out_names = self.models[self.remove_near_name]
             image = sess.run(None, {in_names[0]: image, in_names[1]: np.array([thr_a])})[0]
 
         # remove background
-        thr_b = kwargs.get("thr_b")
+        thr_b = kwargs.get("thr_b", 0)
 
-        if thr_b is not None and thr_b != 0:
+        if thr_b != 0:
             sess, in_names, out_names = self.models[self.remove_background_name]
             image = sess.run(None, {in_names[0]: image, in_names[1]: np.array([thr_b])})[0]
 
