@@ -10,6 +10,7 @@ from .pidi import PidiNetDetector
 from .teed import TEEDdetector
 from .zoe_with_filpped import ZoeDetector
 # from .zoe import ZoeDetector
+from .segment_anything import SamDetector
 
 
 __all__ = [

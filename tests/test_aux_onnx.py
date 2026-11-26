@@ -1,12 +1,11 @@
 import os
-import glob
 import pytest
 import numpy as np
 import onnxruntime as ort
 from PIL import Image
 
+from utils import get_test_images, check_match_rate_common, check_match_rate_for_sam
 
-IMAGE_DIR = rf"{os.path.dirname(__file__)}/test_images"
 ONNX_DIR = rf"{os.path.dirname(__file__)}/../models"
 TEED_WEIGHTS = rf"{os.path.dirname(__file__)}/../models/7_model.pth"
 
@@ -24,6 +23,7 @@ from controlnet_aux import (
     MidasDetector,
     ZoeDetector,
     NormalBaeDetector,
+    SamDetector,
 )
 warnings.resetwarnings()
 
@@ -42,6 +42,7 @@ from controlnet_aux_onnx import (
     MidasDetector as MidasOnnx,
     ZoeDetector as ZoeOnnx,
     NormalBaeDetector as NormalBaeOnnx,
+    SamDetector as SamOnnx,
 )
 
 # ==========================================
@@ -66,6 +67,7 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         default_tolerance,
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "pidi[safe]",
@@ -77,6 +79,7 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         ternary_image_tolerance, # safe_step 2 (ternary)
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "pidi[scribble]",
@@ -88,6 +91,7 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         binary_image_tolerance,
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "pidi[apply_filter]",
@@ -99,6 +103,7 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         binary_image_tolerance,
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "pidi[all_filter]",
@@ -111,6 +116,7 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         binary_image_tolerance,
         default_required_match_rate,
+        check_match_rate_common,
     ),
     # hed
     (
@@ -122,6 +128,7 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         default_tolerance,
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "hed[safe]",
@@ -133,6 +140,7 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         ternary_image_tolerance, # safe_step 2
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "hed[scribble]",
@@ -144,6 +152,7 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         binary_image_tolerance,
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "teed",
@@ -154,6 +163,7 @@ MODEL_CONFIGS = [
                                                    detect_resolution=default_resolution),
         default_tolerance,
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "teed[safe]",
@@ -165,6 +175,7 @@ MODEL_CONFIGS = [
         # safe_steps 4 (quinary image)
         (256 // 4, f"Output: Quinary image, Max diff tolerance: {256 // 4}"),
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "leres",
@@ -175,6 +186,7 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         default_tolerance,
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "leres[remove_near]",
@@ -188,6 +200,7 @@ MODEL_CONFIGS = [
         (int(255.0 * 30.0 / 100.0) + 1,
          f"Output: Filtered 30% near, Max diff tolerance: 255 * 30% + 1 = {int(255.0 * 30.0 / 100.0) + 1}"),
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "leres[remove_background]",
@@ -201,6 +214,7 @@ MODEL_CONFIGS = [
         (int(255.0 * 30.0 / 100.0) + 1,
          f"Output: Filtered 30% background, Max diff tolerance: 255 * 30% + 1 = {int(255.0 * 30.0 / 100.0) + 1}"),
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "lineart",
@@ -211,6 +225,7 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         default_tolerance,
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "lineart_coarse",
@@ -222,6 +237,7 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         default_tolerance,
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "lineart_anime",
@@ -232,6 +248,7 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         default_tolerance,
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "midas",
@@ -242,6 +259,7 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         default_tolerance,
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "midas[depth_and_normal]",
@@ -253,6 +271,7 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         (128, f"Output: Filtered 50%, Max diff tolerance: 128"),
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "zoe",
@@ -264,6 +283,7 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         default_tolerance,
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "zoe[gamma_corrected]",
@@ -276,6 +296,7 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         default_tolerance,
         default_required_match_rate,
+        check_match_rate_common,
     ),
     (
         "normalbae",
@@ -286,6 +307,18 @@ MODEL_CONFIGS = [
                                                    image_resolution=default_resolution),
         default_tolerance,
         default_required_match_rate,
+        check_match_rate_common,
+    ),
+    (
+        "sam/segment_anything",
+        "sam_encoder.onnx",
+        lambda: SamDetector.from_pretrained("dhkim2810/MobileSAM", model_type="vit_t", filename="mobile_sam.pt"),
+        lambda model_dir, sess_options: SamOnnx(model_dir=model_dir, sess_options=sess_options),
+        lambda original_net, pil_img: original_net(pil_img, output_type="np", detect_resolution=default_resolution,
+                                                   image_resolution=default_resolution),
+        default_tolerance,
+        default_required_match_rate,
+        check_match_rate_for_sam,
     ),
     # 今後モデルを増やしたい場合は、ここにタプルを1行追加するだけで自動的にテスト対象になります。
 ]
@@ -302,11 +335,11 @@ def get_model_data(request):
     def _get_model():
         model_name = request.param
         (model_name, onnx_name, get_original, get_onnx_detector, run_detector,
-         tolerance, required_match_rate) = config_map[model_name]
+         tolerance, required_match_rate, check_match_rate) = config_map[model_name]
 
         # すでにロード済みならそれを返す
         if model_name in cache:
-            return model_name, onnx_name, run_detector, tolerance, required_match_rate, cache[model_name]
+            return model_name, onnx_name, run_detector, tolerance, required_match_rate, cache[model_name], check_match_rate
 
         # 初めて要求された場合のみロードする
         if model_name not in config_map:
@@ -336,7 +369,7 @@ def get_model_data(request):
 
         if tolerance[1] is not None:
             print(f"\n### NOTICE[{model_name}]: {tolerance[1]} ###", end="")
-        return model_name, onnx_name, run_detector, tolerance, required_match_rate, cache[model_name]
+        return model_name, onnx_name, run_detector, tolerance, required_match_rate, cache[model_name], check_match_rate
 
     # テスト関数には関数（クロージャ）を渡す
     yield _get_model
@@ -350,68 +383,13 @@ def get_model_data(request):
     gc.collect()
 
 # ==========================================
-# 📦 共通ユーティリティ
-# ==========================================
-def get_test_images():
-    """指定されたディレクトリから画像パスのリストを取得する"""
-    extensions = ("*.jpg", "*.jpeg", "*.png", "*.bmp", "*.webp")
-    image_paths = []
-    for ext in extensions:
-        image_paths.extend(glob.glob(os.path.join(IMAGE_DIR, ext)))
-        image_paths.extend(glob.glob(os.path.join(IMAGE_DIR, ext.upper())))
-    return sorted(list(set(image_paths)))
-
-def check_match_rate(original_output, onnx_output, image_path, model_name, tolerance, required_match_rate, id=""):
-    # 検証
-    assert original_output.shape == onnx_output.shape, f"形状が一致しません: Original {original_output.shape} vs ONNX {onnx_output.shape}"
-
-    # For CPU(fp32 precision)
-    # 輝度値のチェック
-    # ピクセル値の誤差を許容するため assert_allclose を使用
-    # atol (絶対誤差許容値) は実行環境(PyTorch、OnnxRuntime)の違いによる誤差を考慮して 1 に設定
-    # np.testing.assert_allclose(
-    #     onnx_output,
-    #     original_output,
-    #     rtol=0,
-    #     atol=1,
-    #     err_msg=f"画像 {os.path.basename(image_path)} の出力値が元の実装と一致しません。"
-    # )
-
-    # absolute_diff = np.abs(onnx_output - original_output)
-    absolute_diff = np.abs(onnx_output.astype(np.int32) - original_output.astype(np.int32))
-    is_perfect_match = absolute_diff == 0
-    match_rate = np.mean(is_perfect_match)
-
-    # print(onnx_output)
-    # print(original_output)
-
-    # path = image_path
-    # result_img = original_output
-    # file_path = os.path.join(os.path.dirname(path), os.path.splitext(os.path.basename(path))[0], f"{model_name}_{id}_0.png")
-    # os.makedirs(os.path.dirname(file_path), exist_ok=True)
-    # Image.fromarray(result_img).save(file_path)
-
-    # result_img = onnx_output
-    # file_path = os.path.join(os.path.dirname(path), os.path.splitext(os.path.basename(path))[0], f"{model_name}_{id}_1.png")
-    # os.makedirs(os.path.dirname(file_path), exist_ok=True)
-    # Image.fromarray(result_img).save(file_path)
-
-    print(f"\n    match rate: {match_rate * 100:>8.3f}%, max diff: {np.max(absolute_diff):>3}", end=", ")
-
-    assert match_rate >= required_match_rate and np.max(absolute_diff) <= tolerance[0], (
-        f"\nモデル [{model_name}] - 画像 {os.path.basename(image_path)} の精度が基準未満です。\n"
-        f"一致率: {match_rate * 100:.3f}% (目標: {required_match_rate * 100:.1f}%以上)\n"
-        f"最大誤差: {np.max(absolute_diff):.4f}"
-    )
-
-# ==========================================
 # 🧪 テストケース本体
 # ==========================================
 
 # 1. 精度検証テスト (画像×モデルの全組み合わせを自動生成)
 @pytest.mark.parametrize("image_path", get_test_images())
 def test_output_match(image_path, get_model_data):
-    model_name, onnx_name, run_detector, tolerance, required_match_rate, models = get_model_data()
+    model_name, onnx_name, run_detector, tolerance, required_match_rate, models, check_match_rate = get_model_data()
 
     # テスト対象のONNXが存在しない場合はスキップ (HEDがまだない時などのため)
     # onnx_path = os.path.join(ONNX_DIR, f"{onnx_name}")
@@ -443,7 +421,7 @@ def test_output_match(image_path, get_model_data):
 @pytest.mark.benchmark
 # 2. 速度比較テスト (モデルごとに一括で計測)
 def test_model_benchmark(get_model_data):
-    model_name, onnx_name, run_detector, tolerance, required_match_rate, models = get_model_data()
+    model_name, onnx_name, run_detector, tolerance, required_match_rate, models, _ = get_model_data()
 
     # onnx_path = os.path.join(ONNX_DIR, f"{model_name}_ctx.onnx")
     # onnx_path = os.path.join(ONNX_DIR, f"{onnx_name}")

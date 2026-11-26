@@ -18,11 +18,14 @@ def export_onnx(
         input_names=["image"],
         output_names=["output"],
         opset=22,
+        do_constant_folding=True,
         optimize=True,
         report=False,
         slim=True,
+        eval=True,
         **kwargs):
-    wrapper.eval()
+    if eval:
+        wrapper.eval()
 
     os.makedirs(output_dir, exist_ok=True)
     onnx_path = f"{output_dir}/{model_name}.onnx"
@@ -35,7 +38,7 @@ def export_onnx(
         onnx_path,
         export_params=True,
         opset_version=opset,
-        do_constant_folding=True,
+        do_constant_folding=do_constant_folding,
         external_data=False,
         input_names=input_names,
         dynamic_shapes=dynamic_shapes,
