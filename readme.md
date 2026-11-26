@@ -114,7 +114,7 @@ This entire repository—from untangling dynamic tensor shapes and freezing Batc
 
 This project would not have been possible without the incredible open-source community and researchers behind these models and tools:
 
-- **Original Model Authors & Researchers**: Special thanks to the creators and maintainers of **PidiNet**, **HED**, **TEED**, **MiDaS**, **ZoeDepth**, **NormalBae**, **Lineart** (`informative-drawings`), **Lineart Anime**, and **LeReS** (`AdelaiDepth`) for releasing their pre-trained weights and research to the community.
+- **Original Model Authors & Researchers**: Special thanks to the creators and maintainers of **SAM**, **MobileSAM**, **PidiNet**, **HED**, **TEED**, **MiDaS**, **ZoeDepth**, **NormalBae**, **Lineart** (`informative-drawings`), **Lineart Anime**, and **LeReS** (`AdelaiDepth`) for releasing their pre-trained weights and research to the community.
 - **Core Libraries**:
   - **[controlnet_aux](https://github.com/huggingface/controlnet_aux)** (by lllyasviel & Patrick von Platen) for providing the foundational ControlNet preprocessor implementations.
   - **[Hugging Face Transformers](https://github.com/huggingface/transformers)** for the clean, ONNX-friendly PyTorch model architectures (especially for ZoeDepth).
