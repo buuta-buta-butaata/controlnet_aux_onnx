@@ -62,26 +62,12 @@ class SamDetector(Detector):
         masks = np.concatenate(masks)
         scores = np.concatenate(scores)
 
-        # print("seg len: ", len(segmentations))
-        # colors = color_palette(len(segmentations), seed)
-        # np.random.seed(seed)
-        # show_anns(segmentations)
         output = postprocessor.run(post_output_names, {post_input_names[0]: masks,
                                                        post_input_names[1]: scores,
-                                                       # post_input_names[2]: colors,
                                                        })[0]
 
 
         return output
-
-def color_palette(palette_size, seed):
-    # from numpy.random import default_rng
-
-    # rng = default_rng(seed=seed)
-    # return [[rng.integers(0, 255), rng.integers(0, 255), rng.integers(0, 255)] for i in range(palette_size)]
-
-    np.random.seed(seed)
-    return [[np.random.randint(255, dtype=np.uint8), np.random.randint(255, dtype=np.uint8), np.random.randint(255, dtype=np.uint8)] for i in range(palette_size)]
 
 def decode(point, session, input_names, image_embeddings, input_size, original_size):
     onnx_input = {input_names[0]: image_embeddings,
@@ -92,18 +78,3 @@ def decode(point, session, input_names, image_embeddings, input_size, original_s
     masks, scores = session.run(None, onnx_input)
     return masks, scores
 
-def show_anns(anns):
-    from PIL import Image
-    if len(anns) == 0:
-        return
-    sorted_anns = anns
-    h, w =  anns[0].shape
-    final_img = Image.fromarray(np.zeros((h, w, 3), dtype=np.uint8), mode="RGB")
-    for ann in sorted_anns:
-        m = ann
-        img = np.empty((m.shape[0], m.shape[1], 3), dtype=np.uint8)
-        for i in range(3):
-            img[:,:,i] = np.random.randint(255, dtype=np.uint8)
-        final_img.paste(Image.fromarray(img, mode="RGB"), (0, 0), Image.fromarray(np.uint8(m*255)))
-
-    final_img.save("final.png")
